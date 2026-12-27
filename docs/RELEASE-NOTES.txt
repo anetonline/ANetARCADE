@@ -1,6 +1,13 @@
 A-NET ARCADE - RELEASE NOTES
 ============================
 
+2.0.1
+-----
+- A line that paused for a second lost the rest of what was on its way: HD could
+  switch itself off after a minute of waiting, or the screen was left garbled.
+  Now the door waits for the line and carries on.
+- The license comes with the program (docs/LICENSE.txt).
+
 2.0.0
 -----
 A new arcade. All the games were written again, and there is a sixth.

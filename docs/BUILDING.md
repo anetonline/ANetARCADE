@@ -1,7 +1,7 @@
 # Building A-Net Arcade
 
-C99 with CMake. OpenDoors is in `third_party/OpenDoors` (with one fix, already
-applied: `patches/opendoors-telnet-cr.patch`) and is built along.
+C99 with CMake. OpenDoors is in `third_party/OpenDoors` (with two fixes, already
+applied: `patches/opendoors-telnet-cr.patch` and `patches/opendoors-send-stall.patch`) and is built along.
 
     cmake -S . -B build && cmake --build build
 

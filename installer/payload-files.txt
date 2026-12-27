@@ -10,5 +10,6 @@ docs/SHARED-CHAT.txt
 docs/ONLINE-UPDATES.txt
 docs/RELEASE-NOTES.txt
 docs/OPENDOORS-LICENSE.txt
+docs/LICENSE.txt
 ANetARCADE-UPDATE.exe
 release.version
