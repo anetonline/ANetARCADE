@@ -1,7 +1,6 @@
 # A-Net Arcade 2.0
 
 **Six arcade games in one door, for BBS systems** - by StingRay, A-Net Online BBS
-(telnet `bbs.a-net.online:1337`, web `a-net.fyi`)
 
 ![The arcade room](docs/images/room.png)
 
