@@ -1,9 +1,10 @@
-A-NET SHARED GAME LOBBY
+A-NET ARCADE - SHARED CHAT
+==========================
 
 Enable live chat during setup, or run the game with --chat-config later.
 Chat has its own chat.json setting and works independently of score sharing.
 When disabled, no chat option or online counts appear in the game menu.
-When enabled, press C from the main game menu to enter the common lobby.
+When enabled, choose Chat or press C in the main game menu to enter the common lobby.
 
 Everyone joins the SAME lobby across games and BBSes. Handles, BBS names,
 and game names identify messages. Pipe colors are stripped from handles.
@@ -39,4 +40,4 @@ Keep chat.json, credential files and their backups private. Linux setup uses
 Upgrades preserve existing chat settings. Old installations without chat.json
 are asked whether to enable it. Answering No hides chat; it can be enabled
 later with --chat-config. Existing scores and profiles are retained.
-The shared chat service must be deployed before production chat can connect.
+

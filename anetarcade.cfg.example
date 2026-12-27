@@ -1,0 +1,9 @@
+# A-Net Arcade configuration (anetarcade --arcade-config writes one for you)
+BBS_NAME=Your BBS
+SYSOP_NAME=Sysop
+EXPORT_HIGH_SCORES=false
+# The folder for highscores.ans and highscores.asc.  Linux:
+HIGH_SCORES_PATH=/home/bbs/doors/anetarcade/
+# Windows: HIGH_SCORES_PATH=C:\bbs\doors\anetarcade\
+# How fast the games run, in percent: 50 to 200, higher is faster
+GAME_SPEED=100

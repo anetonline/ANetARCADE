@@ -1,0 +1,10 @@
+build*/
+releases/
+from-pc/
+old-src/
+/data/*
+!/data/.gitkeep
+scores.json*
+chat.json*
+anetarcade.cfg
+__pycache__/

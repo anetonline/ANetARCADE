@@ -1,0 +1,14 @@
+anetarcade.exe
+README.md
+FILE_ID.DIZ
+anetarcade.cfg.example
+docs/INSTALL.txt
+docs/PLAYING.txt
+docs/SYSOP-GUIDE.txt
+docs/INTERBBS-SCORES.txt
+docs/SHARED-CHAT.txt
+docs/ONLINE-UPDATES.txt
+docs/RELEASE-NOTES.txt
+docs/OPENDOORS-LICENSE.txt
+ANetARCADE-UPDATE.exe
+release.version

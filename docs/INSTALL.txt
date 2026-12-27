@@ -1,0 +1,68 @@
+A-NET ARCADE 2.0 - INSTALLING
+=============================
+
+INSTALL OR UPGRADE
+------------------
+Linux and Raspberry Pi:  unzip, then   bash INSTALL-LINUX.sh
+Windows:                 unzip, then run ANetARCADE-SETUP.exe
+FreeBSD and macOS:       unpack the archive into the door's folder, then run
+                         ./anetarcade --arcade-config   there
+
+Setup asks for a folder, the name of your BBS, whether to write high score
+files, and whether to share scores and chat with other BBSes. Everything can
+be changed later (see SYSOP-GUIDE.txt).
+
+The folder and its data/ folder must be writable by the account your BBS runs
+doors under. Run setup as that account if you can.
+
+UPGRADING FROM 1.x: install over it, or let ANetARCADE-UPDATE do it. Player
+cards, the Hall of Fame, settings and credentials are kept. The old
+SPEED_PERCENT setting is no longer used; the new one is GAME_SPEED, where
+higher is faster. Scores in the renamed games go on where they were:
+Frogger is now Hopper, Galaga is Star Swarm, and Pong is Paddle Battle.
+
+SETTING UP THE DOOR ON YOUR BBS
+-------------------------------
+Program:            anetarcade  (Windows: anetarcade.exe)
+Working directory:  the folder you installed it in
+Drop file:          DOOR32.SYS is best. DOOR.SYS, DORINFO1.DEF, CHAIN.TXT and
+                    the others OpenDoors reads work too.
+Command line:       anetarcade -D <path to the drop file>
+Type:               native program, socket I/O, several nodes at once are fine
+
+Synchronet (SCFG, External Programs, Online Programs):
+    Start-up Directory         ../xtrn/ANetARCADE
+    Command Line               *anetarcade -D %f
+    Multiple Concurrent Users  Yes
+    I/O Method                 Socket
+    Native Executable          Yes
+    BBS Drop File Type         Door32.sys
+On Windows the command line is   anetarcade.exe -D %f
+(The * makes Synchronet for Linux look in the start-up directory.)
+
+Mystic:  a menu command of type D3 (DOOR32) with the data
+    /mystic/doors/anetarcade/anetarcade -D %Pdoor32.sys
+
+ENiGMA 1/2:  the abracadabra module with  dropFileType: DOOR32, io: socket,
+    args: [ "-D", "{dropFilePath}" ]
+
+ANetBBS:  anetarcade -D%f
+
+To try it without a BBS, in the door's folder:   ./anetarcade -L
+
+WHAT CALLERS NEED
+-----------------
+Any ANSI terminal of 80x24 or more with the CP437 character set.
+
+HD pictures, sounds, music, held keys and gamepads need SyncTERM 2.0. HD works
+in 80-column screen modes with characters 8 or 9 pixels wide. The Options page
+tells a caller what their terminal can do, and why HD is off if it is. The
+pictures and sounds are kept by SyncTERM for the next call.
+
+The mouse works in SyncTERM and in most modern terminals.
+
+ONE FOLDER, ONE COMPUTER
+------------------------
+Two callers playing Paddle Battle talk through files in data/. If your nodes
+run on several computers with the door on a network drive, that may not work
+well; let the door run on one of them.
