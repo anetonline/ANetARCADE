@@ -1,6 +1,11 @@
 A-NET ARCADE - RELEASE NOTES
 ============================
 
+2.0.2
+-----
+- In terminals without HD, such as SyncTERM 1.x, the arcade room no longer
+  flashes when the mouse moves.
+
 2.0.1
 -----
 - A line that paused for a second lost the rest of what was on its way: HD could

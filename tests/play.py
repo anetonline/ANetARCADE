@@ -230,6 +230,14 @@ for cell in ((8, 16), (9, 16), (8, 14), (8, 8)):
 print("a screen mode without HD")
 c = Call(cmd, hd=(16, 16), name="Big")
 c.enter()
+c.key(b"\x1b[<35;20;10M")
+c.until("Alien squadrons", 10, "the cabinet under the mouse lights up")
+for x in (21, 22, 23):
+    c.key(b"\x1b[<35;%d;10M" % x)
+    end = time.time() + 1
+    c.until(lambda: time.time() > end, 5, "the mouse moves on")
+    if b"\x1b[2J" in c.new:
+        c.fail("the mouse makes the whole room be drawn again")
 c.key(b"1")
 c.until("HOPPER", 20, "Hopper")
 if b"SyncTERM:P;" in c.raw:

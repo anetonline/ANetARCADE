@@ -175,7 +175,8 @@ static char s_back[100];
 void st_again(void) { scr_pre(s_back); }
 void st_still(int picture, int rows)
 {
-    scr_clear(ATTR(GRAY, BLACK)); scr_invalidate();
+    scr_clear(ATTR(GRAY, BLACK));
+    if (caps_hd_on()) scr_invalidate();                     /* a picture may be on the screen; without one, only what changed is sent */
     if (caps_hd_on() && caps_picture_ready(picture)) {
         scr_clear(ATTR(GRAY, BLACK)); scr_invalidate(); scr_hole(1, 1, SCR_W, rows); caps_draw_picture(picture, 1, rows);
         snprintf(s_back, sizeof s_back, APC "P;Paste;B=0;SX=0;SY=0;SW=%d;SH=%d;DX=0;DY=0" ST, 80 * g_hds->cw, rows * g_hds->ch);
