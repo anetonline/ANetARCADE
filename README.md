@@ -16,7 +16,7 @@
 
 - **HD pictures, music and sounds** in SyncTERM 2.0. 24-bit and 256-color
   displays in half blocks, and 16-color ANSI for every other terminal.
-- Keyboard, **mouse** and gamepad.
+- Keyboard, **mouse** and **gamepad**, in the menus too.
 - **Saved games**, one for each cabinet; a dropped call saves by itself.
 - **A daily challenge** in every game, the same for everybody on every BBS.
 - **Two players** between nodes in Paddle Battle.

@@ -13,7 +13,13 @@ IN EVERY GAME
 -------------
 P pauses, M turns the sound off and on, Q or Esc leaves. The arrow keys,
 W A S D and the numbers 8 4 6 2 all steer, Space fires. In SyncTERM 2.0 you can
-hold keys down and use a gamepad.
+hold keys down.
+
+WITH A GAMEPAD
+--------------
+It takes the newest SyncTERM 2.0. In the arcade room and the menus the stick or
+the pad picks, A chooses and B goes back. In a game the stick or the pad steers,
+A fires, Start pauses and Back leaves.
 
 SAVED GAMES
 -----------

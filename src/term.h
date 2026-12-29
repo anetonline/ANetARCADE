@@ -98,6 +98,11 @@ int      term_dir(int k);              /* arrow keys -> KEY_UP.., anything else 
 enum { HOLD_UP, HOLD_DOWN, HOLD_LEFT, HOLD_RIGHT, HOLD_FIRE, HOLD_COUNT };
 int      term_hold_start(void);        /* 1 = this terminal does it */
 void     term_hold_stop(void);
+void     term_pads_start(void);        /* gamepads: on for the whole visit, menus too */
+void     term_pads_stop(void);         /* before the door ends */
+void     term_pad_ask(int on);         /* a Y/N question: A is Y, B is N */
+int      term_pad_here(void);          /* one is plugged in */
+void     term_pad_map(const int (*map)[2]);   /* { button, key } pairs for play, ended by { 0, 0 }; NULL = the usual */
 int      term_held(int what);
 int      term_down(int evdev);         /* one key, by its evdev number */
 float    term_stick(void);             /* a gamepad's stick, left -1 .. 1 right */

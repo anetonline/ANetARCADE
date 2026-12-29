@@ -1,6 +1,13 @@
 A-NET ARCADE - RELEASE NOTES
 ============================
 
+2.1.0
+-----
+- Gamepads work in the arcade room and the menus too, not only in the games: the
+  stick picks, A chooses, B goes back. A stick that is never quite still no
+  longer slows a game down. It takes the newest SyncTERM 2.0. Thanks to Deuce,
+  SyncTERM's author, for the suggestion.
+
 2.0.3
 -----
 - Synchronet sysops can add the arcade to their menu with one command: it comes

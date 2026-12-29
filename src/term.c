@@ -488,14 +488,32 @@ static int key_of_evdev(int k)
         case 71: return '7';        case 72: return '8';  case 73: return '9';
         case 75: return '4';        case 76: return '5';  case 77: return '6';
         case 79: return '1';        case 80: return '2';  case 81: return '3';  case 82: return '0';
-        /* a gamepad, for the menus too: A fires, B uses, X / Y choose, Start pauses */
-        case 304: return ' ';       case 305: return 'X';
-        case 307: case 308: case 310: case 311: return 'Z';
-        case 315: return 'P';       case 314: return 'Q';
         case 544: return KEY_UP;    case 545: return KEY_DOWN;
         case 546: return KEY_LEFT;  case 547: return KEY_RIGHT;
     }
     if (k > 1 && k < (int)sizeof ROW - 1 && ROW[k]) return (unsigned char)ROW[k];
+    return KEY_NONE;
+}
+static const int (*g_padmap)[2];
+void term_pad_map(const int (*map)[2]) { g_padmap = map; }
+static int g_pads_on = 0, g_pads_quiet = 0, g_pads_seen = 0, g_lean_x, g_lean_y;
+int term_pad_here(void) { return g_pads_seen > 0; }
+/* a gamepad's buttons: in play A fires, B uses, X / Y choose, Start pauses
+ * (or the game's own table); in the menus A chooses and B goes back */
+static int g_pad_ask = 0;
+void term_pad_ask(int on) { g_pad_ask = on; }
+static int key_of_pad(int k)
+{
+    int i;
+    if (k >= 544) return key_of_evdev(k);
+    if (g_pad_ask) return k == 304 ? 'Y' : k == 305 || k == 314 ? 'N' : KEY_NONE;
+    if (!g_holding) return k == 304 || k == 315 ? KEY_ENTER : k == 305 || k == 314 ? KEY_ESC : KEY_NONE;
+    for (i = 0; g_padmap && g_padmap[i][0]; i++) if (g_padmap[i][0] == k) return g_padmap[i][1];
+    switch (k) {
+        case 304: return ' ';       case 305: return 'X';
+        case 307: case 308: case 310: case 311: return 'Z';
+        case 315: return 'P';       case 314: return 'Q';
+    }
     return KEY_NONE;
 }
 static int key_queue(int k)                       /* the first comes back now, the rest wait */
@@ -508,19 +526,26 @@ static void key_edges(const long *v, int nv, int down)
     int i;
     for (i = 0; i < nv; i++) {
         if (v[i] <= 0 || v[i] >= (long)sizeof g_down) continue;
-        if (down && !g_down[v[i]]) key_queue(key_of_evdev((int)v[i]));
+        if (down && !g_down[v[i]]) key_queue(v[i] >= 256 ? key_of_pad((int)v[i]) : key_of_evdev((int)v[i]));
         g_down[v[i]] = (unsigned char)down;
     }
 }
 static int unzig(long n) { return (int)((n & 1) ? -((n + 1) / 2) : n / 2); }
+static int lean(int v, int was, int back, int forth)      /* the stick as arrows, in the menus: one a push */
+{
+    int limit = was ? 12000 : 19000, now = v < -limit ? -1 : v > limit ? 1 : 0;
+    if (now && now != was && !g_holding) key_queue(now < 0 ? back : forth);
+    return now;
+}
 static void pad_report(const long *v, int nv)
 {
+    if (v[0] == 1) g_pads_seen++;
     if (nv >= 5 && v[0] == 3) {
         int code = (int)v[3], val = unzig(v[4]);
         if (v[2] == 1) { long k = code; key_edges(&k, 1, v[4] != 0); }
         else if (v[2] == 3) switch (code) {
-            case 0:  g_axis_x = val; break;
-            case 1:  g_axis_y = val; break;
+            case 0:  g_axis_x = val; g_lean_x = lean(val, g_lean_x, KEY_LEFT, KEY_RIGHT); break;
+            case 1:  g_axis_y = val; g_lean_y = lean(val, g_lean_y, KEY_UP, KEY_DOWN); break;
             case 16: if (val && val != g_hat_x) key_queue(val < 0 ? KEY_LEFT : KEY_RIGHT); g_hat_x = val; break;
             case 17: if (val && val != g_hat_y) key_queue(val < 0 ? KEY_UP : KEY_DOWN); g_hat_y = val; break;
             case 5: case 9:  g_trig_r = val; break;
@@ -529,18 +554,33 @@ static void pad_report(const long *v, int nv)
     } else if (nv >= 2 && v[0] == 5) {             /* unplugged: nothing stays held */
         int i;
         for (i = 256; i < (int)sizeof g_down; i++) g_down[i] = 0;
-        g_axis_x = g_axis_y = g_hat_x = g_hat_y = g_trig_r = g_trig_l = 0;
+        g_axis_x = g_axis_y = g_hat_x = g_hat_y = g_trig_r = g_trig_l = g_lean_x = g_lean_y = 0;
+        if (g_pads_seen) g_pads_seen--;
     }
+}
+void term_pads_start(void)                        /* for the whole visit; after caps_detect() */
+{
+    if (!g_caps.pads || g_pads_on) return;
+    g_pads_on = 1;
+    term_ctl("\x1b[=6h");
+}
+void term_pads_stop(void)                         /* before the door ends: no report may reach the BBS */
+{
+    uint64_t end = term_now() + 1500;
+    if (!g_pads_on) return;
+    g_pads_quiet = 0;
+    term_ctl("\x1b[=6l\x1b[=6$p");                /* answered after the last report */
+    while (!g_pads_quiet && term_online() && term_now() < end) term_key(50);
+    g_pads_on = g_pads_seen = 0;
+    g_nkq = 0;
 }
 int term_hold_start(void)
 {
     if (!g_caps.keys) return 0;
     if (!g_holding) {
-        memset(g_down, 0, sizeof g_down);
-        g_axis_x = g_axis_y = g_hat_x = g_hat_y = g_trig_r = g_trig_l = 0;
+        memset(g_down, 0, 256);                      /* the keys; a gamepad's buttons are as reported */
         g_nkq = 0;
         term_ctl("\x1b[=1h\x1b[=2h");
-        if (g_caps.pads) term_ctl("\x1b[=6h");
         g_holding = 1;
     }
     return 1;
@@ -549,10 +589,9 @@ void term_hold_stop(void)
 {
     if (!g_holding) return;
     term_ctl("\x1b[=2l\x1b[=1l");
-    if (g_caps.pads) term_ctl("\x1b[=6l");
     g_holding = 0;
     g_nkq = 0;
-    memset(g_down, 0, sizeof g_down);
+    memset(g_down, 0, 256);
 }
 int term_held(int what)
 {
@@ -739,6 +778,7 @@ static int escape_sequence(void)
     if (n == 1 && c == 'M') { rd(SEQ_BYTE_MS); rd(SEQ_BYTE_MS); rd(SEQ_BYTE_MS); return KEY_NONE; }   /* X10 mouse */
     if (priv == '=' && interm == '-' && c == 'n' && v[0] == 1) { g_caps.jxl = v[1] == 1; return KEY_NONE; }   /* Q;JXL */
     if (priv == '=' && !interm && (c == 'K' || c == 'k')) { key_edges(v, nv, c == 'K'); return KEY_NONE; }
+    if (priv == '=' && interm == '$' && c == 'y' && v[0] == 6) { g_pads_quiet = 1; return KEY_NONE; }
     if (priv == '=' && !interm && c == 'J') { pad_report(v, nv); return KEY_NONE; }
     if (!priv && !interm && c == 'n' && v[0] == 0) { g_caps.acks++; return KEY_NONE; }
     if (priv == '<' && !interm && (c == 'M' || c == 'm')) return mouse_report(v, nv, c);
@@ -777,7 +817,7 @@ int term_key(int wait_ms)
         c = rd(left > 0 ? left : 0);
         if (c < 0) return KEY_NONE;
         if (c & 0x1000) { int k = ext_key(c & 0xFF); if (k) return k; continue; }
-        if (c == 27) { int k = escape_sequence(); if (k) return k; if (left <= 0 && !g_nkq) return KEY_NONE; continue; }
+        if (c == 27) { int k = escape_sequence(); if (k) return k; if (left <= -100 && !g_nkq) return KEY_NONE; continue; }      /* a gamepad reports faster than frames go out: read all there is */
         if (c == 0 || c == 0xE0) {                     /* DOORWAY / PC scan code pair */
             int sc = rd(40);
             return sc < 0 ? KEY_NONE : ext_key(sc & 0xFF);
