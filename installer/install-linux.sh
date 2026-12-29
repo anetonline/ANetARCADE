@@ -9,7 +9,7 @@ if [[ ${1:-} == --update ]]; then
  declare -a COPIED=() EXISTED=()
  rollback(){ trap - ERR; local i rel;for ((i=${#COPIED[@]}-1;i>=0;i--));do rel=${COPIED[i]};if [[ ${EXISTED[i]} == 1 ]];then cp -p -- "$BACKUP/$rel" "$DEST/$rel";else rm -f -- "$DEST/$rel";fi;done;echo "Update failed; restored previous files. Backup: $BACKUP" >&2; }
  trap rollback ERR
- files=(anetarcade README.md FILE_ID.DIZ 'docs/*.txt' release.version)
+ files=(anetarcade README.md FILE_ID.DIZ install-xtrn.ini 'docs/*.txt' release.version)
  for rel in "${files[@]}";do
   if [[ "$rel" == docs/* ]];then
    for file in "$ROOT"/docs/*.txt;do
@@ -45,7 +45,7 @@ copy_file(){ local relative="$1" target="$DEST/$1" backup n=0 temp
  mkdir -p "$(dirname "$target")"
  temp=$(mktemp "$target.tmp.XXXXXX"); cp -p -- "$ROOT/$relative" "$temp"; mv -f -- "$temp" "$target"
 }
-for rel in anetarcade ANetARCADE-UPDATE release.version README.md FILE_ID.DIZ anetarcade.cfg.example; do copy_file "$rel"; done
+for rel in anetarcade ANetARCADE-UPDATE release.version README.md FILE_ID.DIZ install-xtrn.ini anetarcade.cfg.example; do copy_file "$rel"; done
 for f in "$ROOT"/docs/*; do [[ -f "$f" ]] && copy_file "docs/$(basename "$f")"; done
 chmod +x "$DEST/anetarcade" "$DEST/ANetARCADE-UPDATE"
 if [[ ! -f "$DEST/anetarcade.cfg" ]]; then (cd "$DEST"; ./anetarcade --arcade-config)

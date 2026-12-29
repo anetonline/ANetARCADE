@@ -1,6 +1,13 @@
 A-NET ARCADE - RELEASE NOTES
 ============================
 
+2.0.3
+-----
+- Synchronet sysops can add the arcade to their menu with one command: it comes
+  with an install-xtrn.ini. See INSTALL.txt. Thanks to Rob Swindell for
+  suggesting it.
+- INSTALL.txt had a wrong command line for Synchronet on Linux.
+
 2.0.2
 -----
 - In terminals without HD, such as SyncTERM 1.x, the arcade room no longer

@@ -30,15 +30,25 @@ Drop file:          DOOR32.SYS is best. DOOR.SYS, DORINFO1.DEF, CHAIN.TXT and
 Command line:       anetarcade -D <path to the drop file>
 Type:               native program, socket I/O, several nodes at once are fine
 
-Synchronet (SCFG, External Programs, Online Programs):
+Synchronet, the quick way: install the arcade in xtrn/ANetARCADE, go to
+Synchronet's exec directory and run (./jsexec on Linux)
+    jsexec install-xtrn.js ../xtrn/ANetARCADE
+or, as sysop while online,   ;exec ?install-xtrn ../xtrn/ANetARCADE
+It reads the door's install-xtrn.ini, asks which section you want it in, and
+adds it with the settings below. If the arcade is already on your menu and
+works, you don't need this.
+
+Synchronet, by hand (SCFG, External Programs, Online Programs):
+    Internal Code              ANETARCD
     Start-up Directory         ../xtrn/ANetARCADE
-    Command Line               *anetarcade -D %f
+    Command Line               anetarcade%. -D %f
     Multiple Concurrent Users  Yes
     I/O Method                 Socket
     Native Executable          Yes
     BBS Drop File Type         Door32.sys
-On Windows the command line is   anetarcade.exe -D %f
-(The * makes Synchronet for Linux look in the start-up directory.)
+(Synchronet turns %. into .exe on Windows and into nothing elsewhere. Earlier
+versions of this page put a * before the command: leave it out, Synchronet
+takes that for a JavaScript or Baja module.)
 
 Mystic:  a menu command of type D3 (DOOR32) with the data
     /mystic/doors/anetarcade/anetarcade -D %Pdoor32.sys

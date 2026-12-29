@@ -21,7 +21,7 @@ stage() {      # platform, build directory, program, strip: everything but the i
     if [ "$4" != - ]; then "$4" "$OUT/$3"; fi
     cp docs/*.txt "$OUT/docs/"
     cp LICENSE "$OUT/docs/LICENSE.txt"
-    cp README.md FILE_ID.DIZ anetarcade.cfg.example "$OUT/"
+    cp README.md FILE_ID.DIZ anetarcade.cfg.example install-xtrn.ini "$OUT/"
     printf '%s\n' "$VER" > "$OUT/release.version"
 }
 readme() {     # what's beside the installer in the zip

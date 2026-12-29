@@ -1,5 +1,6 @@
 anetarcade.exe
 README.md
+install-xtrn.ini
 FILE_ID.DIZ
 anetarcade.cfg.example
 docs/INSTALL.txt
