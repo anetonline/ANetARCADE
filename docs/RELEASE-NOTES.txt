@@ -1,6 +1,15 @@
 A-NET ARCADE - RELEASE NOTES
 ============================
 
+2.1.1
+-----
+- Faster: each screen update goes out at once, instead of waiting for the caller's
+  computer to confirm the one before.
+- Windows: faster for callers. The game no longer draws everything a second time
+  in the window on the BBS computer, so that window stays blank during a call.
+- If the BBS gave the caller's speed as 0 in DOOR32.SYS, the game ran on the BBS
+  computer's own screen and the caller saw nothing. It now goes to the caller.
+
 2.1.0
 -----
 - Gamepads work in the arcade room and the menus too, not only in the games: the
