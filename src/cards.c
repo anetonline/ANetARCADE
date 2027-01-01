@@ -202,11 +202,15 @@ int card_record(int game, long score, long day)
     FILE *f;
     int n, i, place = 0;
     long now = (long)time(NULL);
+    Card mine = g_card;
+    lock = lock_file("data/scores.lock");
+    card_load(mine.id);                                     /* another node may have played since */
+    if (!g_card.total) g_card = mine;
+    snprintf(g_card.handle, sizeof g_card.handle, "%s", mine.handle);
     g_card.plays[game]++; g_card.total++;
     if (!day && score > g_card.best[game]) g_card.best[game] = score;
     card_save();
-    if (score <= 0) return 0;
-    lock = lock_file("data/scores.lock");
+    if (score <= 0) { if (lock) unlock_file(lock); return 0; }
     if (day) {                                              /* one day in the file: the first game of a new one clears it */
         long had = 0;
         char line[40];

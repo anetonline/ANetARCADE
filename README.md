@@ -13,7 +13,8 @@
 | ![Manhole](docs/images/manhole.png) | ![Dot Muncher](docs/images/muncher.png) |
 | **Manhole** - four holes, one cover | **Dot Muncher** - four mazes, four spooks |
 
-- **HD pictures, music and sounds** in SyncTERM 2.0. 24-bit and 256-color
+- **HD pictures, music and sounds** in SyncTERM and RGTerm (HD from
+  SyncTERM 1.10, music from 2.0). 24-bit and 256-color
   displays in half blocks, and 16-color ANSI for every other terminal.
 - Keyboard, **mouse** and **gamepad**, in the menus too.
 - **Saved games**, one for each cabinet; a dropped call saves by itself.

@@ -1,4 +1,4 @@
 #ifndef AA_VERSION_H
 #define AA_VERSION_H
-#define ARCADE_VERSION "2.1.1"
+#define ARCADE_VERSION "2.1.2"
 #endif

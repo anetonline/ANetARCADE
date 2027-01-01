@@ -78,4 +78,8 @@ Click a place in the maze and the Muncher finds the way.
 YOUR DISPLAY
 ------------
 Options shows what your terminal can do and lets you change it: HD, 24-bit,
-256 or 16 colors. HD, music and sounds need SyncTERM 2.0 in an 80x25 mode.
+256 or 16 colors. HD and sounds need SyncTERM 1.10 or newer, or RGTerm, in an
+80x25 mode. Music needs SyncTERM 2.0 or RGTerm.
+
+In SyncTERM 1.10 moving pictures flicker in HD, so Auto stays with 24-bit color
+there. You can still pick HD yourself. SyncTERM 2.0 and RGTerm show it smoothly.

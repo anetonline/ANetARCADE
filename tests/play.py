@@ -8,9 +8,10 @@
 
 HD is tested by answering the way SyncTERM 2.0 does.  Anything before the
 program is run as a prefix: tests/play.py arch -x86_64 ./anetarcade"""
-import atexit, glob, os, re, select, shutil, socket, subprocess, sys, tempfile, time
+import atexit, glob, os, re, select, shutil, signal, socket, subprocess, sys, tempfile, time
 
 APC, ST = b"\x1b_SyncTERM:", b"\x1b\\"
+REV, VER = (b"1;333", b"RGTERM v1.17 (Linux)") if os.environ.get("PLAY_AS") == "rgterm" else (b"1;332", b"SyncTERM 1.10a") if os.environ.get("PLAY_AS") == "1.10" else (b"2;0", b"SyncTERM 2.0")      # who answers
 
 
 class Call:
@@ -54,15 +55,18 @@ class Call:
             elif not self.hd:
                 continue
             elif end == b"c" and pre == b"":
-                out += b"\x1b[=67;84;101;114;109;2;0c"
+                out += b"\x1b[=67;84;101;114;109;%sc" % REV
             elif end == b"c" and pre == b"<":
                 out += b"\x1b[<0;1;2;3;4;6;7c"
+            elif end == b"n" and pre == b"=" and arg == b"3":
+                out += b"\x1b[=3;%d;%dn" % (self.hd[1], self.hd[0])
             elif end == b"t" and arg == b"16":
-                out += b"\x1b[6;%d;%dt" % (self.hd[1], self.hd[0])
+                if VER != b"SyncTERM 1.10a":               # it has no answer to this one
+                    out += b"\x1b[6;%d;%dt" % (self.hd[1], self.hd[0])
             elif apc and apc.startswith(b"SyncTERM:"):
                 part = apc.split(b";")
                 if apc == b"SyncTERM:VER":
-                    out += APC + b"VER;SyncTERM 2.0" + ST
+                    out += APC + b"VER;" + VER + ST
                 elif apc == b"SyncTERM:Q;JXL":
                     out += b"\x1b[=1;1-n"
                 elif apc == b"SyncTERM:Q;midi":
@@ -89,6 +93,7 @@ class Call:
                 if not d:
                     self.fail("%s: the door hung up" % what)
                 self.raw += d
+                assert not VER.startswith(b"RGTERM") or b"\x1bP" not in self.raw[-len(d) - 1:], "RGTerm runs a macro by itself: half a command spills on the screen"
                 self.new += d
                 self.answer(d)
             if want() if callable(want) else re.search(want, self.text()):
@@ -196,6 +201,41 @@ if not glob.glob(os.path.join(data, "saves", "*.sav")):
     sys.exit("FAILED: the game was not saved after a hang-up")
 print("  ok: the game was saved after the hang-up")
 
+if hasattr(signal, "SIGSTOP"):
+    print("a door stuck on a dead line for a minute")
+    for f in glob.glob(os.path.join(data, "saves", "*")):
+        os.remove(f)
+    a = Call(cmd, name="Twice")
+    a.enter()
+    a.key(b"6")
+    a.until("DOT MUNCHER", 10, "a game")
+    time.sleep(3)
+    a.key(b"p")
+    a.until("PAUSED", 10, "paused")
+    bak = []
+    while not bak:
+        a.until("", 1, "...")
+        time.sleep(1)
+        bak = glob.glob(os.path.join(data, "saves", "*.bak"))
+    a.p.send_signal(signal.SIGSTOP)
+    time.sleep(50)
+    os.utime(bak[0], (time.time() - 90,) * 2)
+    b = Call(cmd, name="Twice")
+    b.enter()
+    b.key(b"6")
+    b.until("Go on where you left it", 10, "the game is there in a new call")
+    b.key(b"\r")
+    b.until("WELCOME BACK", 10, "and goes on")
+    a.p.send_signal(signal.SIGCONT)
+    time.sleep(1)
+    a.key(b" ")
+    a.until("another call", 15, "the old one notices")
+    a.hang_up()
+    if glob.glob(os.path.join(data, "saves", "*.sav")):
+        sys.exit("FAILED: the old session saved the game a second time")
+    b.quit_game(b"y", "HALL OF FAME|pick a game")
+    b.hang_up()
+
 print("two callers at Paddle Battle")
 a, b = Call(cmd, name="Alice"), Call(cmd, name="Bob")
 a.enter()
@@ -217,11 +257,15 @@ a.hang_up()
 b.until("Alice", 25, "Bob is told Alice is gone")
 b.hang_up()
 
-for cell in ((8, 16), (9, 16), (8, 14), (8, 8)):
+for cell in () if VER == b"SyncTERM 1.10a" else ((8, 16), (9, 16), (8, 14), (8, 8)):      # there HD is only for who picks it
     print("HD, %dx%d characters" % cell)
     c = Call(cmd, hd=cell, name="Hd%d%d" % cell)
     c.enter()
-    c.until(lambda: re.search(rb"QueueMIDI;", c.raw), 30, "with music")
+    if VER == b"SyncTERM 1.10a":                       # it has no MIDI
+        c.until(lambda: time.sleep(3) or True, 9, "no music, and none sent")
+        if b"QueueMIDI" in c.raw: sys.exit("FAILED: music sent to a SyncTERM 1.10")
+    else:
+        c.until(lambda: re.search(rb"QueueMIDI;", c.raw), 30, "with music")
     c.key(b"1")
     c.until(lambda: b"SyncTERM:P;" in c.new and "HOPPER" in c.text(), 60, "Hopper in pictures")
     if b"LoadPBM" not in c.raw:

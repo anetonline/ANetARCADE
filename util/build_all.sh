@@ -13,7 +13,7 @@ build() {
     local dir="$1" cc="$2"; shift 2
     if ! command -v "$cc" >/dev/null 2>&1; then echo "skip $dir ($cc not installed)"; return; fi
     cmake -S . -B "$dir" -DCMAKE_BUILD_TYPE=Release "$@" >/dev/null
-    cmake --build "$dir" -j4 >/dev/null
+    cmake --build "$dir" -j"${JOBS:-4}" >/dev/null
     echo "built $dir"
 }
 

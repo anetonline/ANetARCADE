@@ -64,7 +64,8 @@ WHAT CALLERS NEED
 -----------------
 Any ANSI terminal of 80x24 or more with the CP437 character set.
 
-HD pictures, sounds, music, held keys and gamepads need SyncTERM 2.0. HD works
+HD pictures and sounds need SyncTERM 1.10 or newer, or RGTerm. Music and held
+keys need SyncTERM 2.0 or RGTerm, and gamepads the newest SyncTERM 2.0. HD works
 in 80-column screen modes with characters 8 or 9 pixels wide. The Options page
 tells a caller what their terminal can do, and why HD is off if it is. The
 pictures and sounds are kept by SyncTERM for the next call.

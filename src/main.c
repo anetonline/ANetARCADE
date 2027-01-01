@@ -284,7 +284,7 @@ static void show(const Game *g, const char *pause)
 /* The score goes on the card and to the hub, once.  From before_exit() too, when the caller hangs up in mid-game:
  * then, and after a long silence, the game is put aside (keep) if it's one that can be. */
 enum { PLAY_NEW, PLAY_SAVED, PLAY_DAILY };
-static int s_playing = -1, s_diff, s_can_save, s_duel;
+static int s_playing = -1, s_diff, s_can_save, s_duel, s_lost;      /* s_lost: the player has it in another session */
 static long s_day;
 static int record(int n, long score, long day)
 {
@@ -296,6 +296,7 @@ static void backup(void)
     static uint64_t last;
     if (s_playing < 0 || !s_can_save || term_now() - last < 10000 || GAMES[s_playing]->done()) return;
     last = term_now();
+    if (s_lost || !save_mine(s_playing)) { s_lost = 1; return; }
     save_put(s_playing, s_diff, GAMES[s_playing]->score(), GAMES[s_playing]->state, GAMES[s_playing]->size, 1);
 }
 static int finish(int keep)
@@ -304,6 +305,7 @@ static int finish(int keep)
     const Game *g;
     if (n < 0) return 0;
     s_playing = -1; g = GAMES[n];
+    if (s_can_save && (s_lost || !save_mine(n))) { s_lost = 1; return 0; }
     keep = keep && s_can_save && !g->done() && save_put(n, s_diff, g->score(), g->state, g->size, 0);
     if (s_can_save) save_forget(n);
     return keep ? 0 : record(n, g->score(), s_day);
@@ -324,12 +326,12 @@ static int play(int n, int how)                             /* its place on the 
     g->start(s_diff, seed);
     if (how == PLAY_SAVED && !save_take(n, g->state, g->size)) return 0;
     s_can_save = how != PLAY_DAILY && !s_duel;
-    s_playing = n;
+    s_playing = n; s_lost = 0; save_begin();
     st_open(g->picture); snd_music(g->music);
     mouse(g->mouse == 2 ? MOUSE_HOVER : MOUSE_CLICKS);
     hold = term_hold_start(); term_pace_reset();
     next = idle = term_now();
-    while (!g->done() && !quit && term_online()) {
+    while (!g->done() && !quit && !s_lost && term_online()) {
         uint64_t now = term_now();
         int k = term_key(next > now ? (int)(next - now) : 0), stopped = resumed;
         unsigned d;
@@ -395,7 +397,8 @@ static int play(int n, int how)                             /* its place on the 
     if (!term_online()) keep = 1;
     place = finish(keep);
     if (!term_online()) return 0;
-    if (!quit) {
+    if (s_lost) { show(g, "You went on with this game in another call"); wait_key(6000); }
+    else if (!quit) {
         uint64_t end = term_now() + 3500;
         show(g, NULL);
         while (term_now() < end && term_online()) { snd_poll(); if (term_key(100) != KEY_NONE && end - term_now() < 2300) break; }

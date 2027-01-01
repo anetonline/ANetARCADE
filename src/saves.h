@@ -7,6 +7,8 @@
 enum { SAVE_NONE, SAVE_GOOD, SAVE_OLD };
 int save_look(int game, unsigned size, long *score, int *diff);
 int save_put(int game, int diff, long score, const void *state, unsigned size, int backup);
+void save_begin(void);                                   /* a game begins: no backup of it yet */
+int save_mine(int game);                                 /* 0: this door stood still, and another session has gone on with the game */
 void save_forget(int game);                              /* the backup, once the game is over or put aside */
 int save_take(int game, void *state, unsigned size);     /* 1: it's in state, and gone from the disk */
 int save_drop(int game);                                 /* 1: there was one, and this node removed it */
